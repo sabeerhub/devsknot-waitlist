@@ -45,15 +45,17 @@ button:disabled{background:#e8e8ea;color:#86868b;cursor:default}
 <p class="error" id="error">That did not work. Check your email and try again.</p>
 </main><div class="confetti" id="confetti"></div><script>
 const form=document.getElementById('waitlist'),btn=document.getElementById('btn'),err=document.getElementById('error');
-function celebrate(){document.getElementById('party').style.display='block';
-document.getElementById('title').textContent="You're on the waiting list";
+function celebrate(already=false){document.getElementById('party').style.display='block';
+document.getElementById('title').textContent=already?"You are already on the waiting list":"You're on the waiting list";
 document.getElementById('sub').textContent='We will send your invite email when DevsKnot goes live.';
 form.style.display='none';
 const box=document.getElementById('confetti');box.style.display='block';const colors=['#111113','#86868b','#d2d2d7','#f5c518'];
 for(let i=0;i<90;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=colors[i%colors.length];p.style.animationDuration=(2.2+Math.random()*2)+'s';p.style.animationDelay=(-Math.random()*3)+'s';p.style.transform='rotate('+(Math.random()*360)+'deg)';box.appendChild(p);}
 setTimeout(()=>box.style.display='none',7000);}
+const savedEmail=(localStorage.getItem('devsknot_waitlist_email')||'').toLowerCase();
+if(savedEmail)celebrate(true);
 if(new URLSearchParams(location.search).get('state')==='joined')celebrate();
-form.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';btn.disabled=true;btn.textContent='Joining...';
-try{await fetch('https://docs.google.com/forms/d/e/1FAIpQLSdj6yRyfkllMyYMluWct-LIJkTTVZpNl-gcfEnxOjaZNbYleA/formResponse',{method:'POST',mode:'no-cors',body:new FormData(form)});celebrate();}
+form.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';const email=form.querySelector('input[type=email]').value.trim().toLowerCase();if(email&&email===savedEmail){celebrate(true);return;}btn.disabled=true;btn.textContent='Joining...';
+try{await fetch('https://docs.google.com/forms/d/e/1FAIpQLSdj6yRyfkllMyYMluWct-LIJkTTVZpNl-gcfEnxOjaZNbYleA/formResponse',{method:'POST',mode:'no-cors',body:new FormData(form)});localStorage.setItem('devsknot_waitlist_email',email);celebrate();}
 catch(x){btn.disabled=false;btn.textContent='Join waitlist';err.style.display='block';}});
 </script></body></html>
